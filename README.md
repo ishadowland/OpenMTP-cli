@@ -48,7 +48,15 @@ to second-guess defaults.
   mounted at `/Volumes/OpenMTP*/`
 - Python 3.10 or newer
 
-No third-party packages.
+The scripts use only the Python standard library. The test suite also needs
+`pytest` (installed separately by CI). To run the same checks from the
+repository root in a virtual environment:
+
+```sh
+python3 -m pip install -r requirements-dev.txt
+python3 -m compileall -q scripts/
+python3 -m pytest tests/ -v
+```
 
 ## Install
 
@@ -97,6 +105,16 @@ $ mtp-list
 
 No device? `connected` is `false`, the script exits `1`. The `--no-json`
 flag prints a human-readable summary instead.
+
+`mtp-list --timeout` defaults to **5 seconds per mtp-cli invocation**, not
+10 seconds as in `mtp-tree`. Each probe runs `version`, `device-info`, and
+`storage-list` together. If the default probe finishes without device or
+storage information, detection tries `-C`, then `-e`, stopping on success.
+Use `--no-fallback` to try only the default flags.
+
+A timeout stops the fallback chain. With `--retry-on-hang N` (default: 0),
+the same probe can retry up to N times before giving up. Multiple probes
+or retries can therefore take longer than the configured timeout.
 
 ### `mtp-tree`
 
